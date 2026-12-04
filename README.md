@@ -26,11 +26,11 @@ A **Java 25** CLI tool for generating **Spring Boot 4** Maven applications with 
 **Option B — One-Line Terminal Install:**
 - **Windows (PowerShell):**
   ```powershell
-  irm https://github.com/<your-username>/spring-gen/releases/latest/download/install.ps1 | iex
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; irm https://github.com/04Himanshu/spring-gen/releases/latest/download/install.ps1 | iex
   ```
 - **macOS / Linux:**
   ```bash
-  curl -fsSL https://github.com/<your-username>/spring-gen/releases/latest/download/install.sh | sh
+  curl -fsSL https://github.com/04Himanshu/spring-gen/releases/latest/download/install.sh | sh
   ```
 
 > Open a **new terminal** after installing so your updated `PATH` takes effect. Verify with:
