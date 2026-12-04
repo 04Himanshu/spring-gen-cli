@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-REPO="${SPRING_GEN_REPO:-04Himanshu/spring-gen}"
+REPO="${SPRING_GEN_REPO:-04Himanshu/spring-gen-cli}"
 URL="${SPRING_GEN_URL:-https://github.com/${REPO}/releases/latest/download/spring-gen.jar}"
 TMP_JAR="$(mktemp /tmp/spring-gen.XXXXXX.jar)"
 
