@@ -1,6 +1,8 @@
 target/
+dependency-reduced-pom.xml
 .idea/
 *.iml
 .vscode/
 .DS_Store
+Thumbs.db
 *.log
