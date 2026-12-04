@@ -21,7 +21,16 @@ import java.util.concurrent.Callable;
 @Command(
         name = "install",
         mixinStandardHelpOptions = true,
-        description = "Install spring-gen globally so it can be run from any directory."
+        sortOptions = false,
+        usageHelpAutoWidth = true,
+        description = "Install spring-gen globally so it can be run from any directory.",
+        footer = {
+                "",
+                "Examples:",
+                "  java -jar spring-gen.jar install",
+                "  java -jar spring-gen.jar install --dir D:\\Tools\\spring-gen",
+                "  java -jar spring-gen.jar install --skip-path"
+        }
 )
 public class InstallCommand implements Callable<Integer> {
 

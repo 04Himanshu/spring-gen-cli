@@ -15,7 +15,15 @@ import java.util.concurrent.Callable;
 @Command(
         name = "deps",
         mixinStandardHelpOptions = true,
-        description = "List or search valid Spring Initializr dependency IDs."
+        usageHelpAutoWidth = true,
+        description = "List or search valid Spring Initializr dependency IDs.",
+        footer = {
+                "",
+                "Examples:",
+                "  spring-gen deps",
+                "  spring-gen deps postgres",
+                "  spring-gen deps security"
+        }
 )
 public class DepsCommand implements Callable<Integer> {
 
@@ -31,9 +39,12 @@ public class DepsCommand implements Callable<Integer> {
                 System.out.println("No dependencies found matching '" + keyword + "'.");
                 return 0;
             }
+            System.out.printf("%-24s %-28s %s%n", "ID", "NAME", "DESCRIPTION");
+            System.out.printf("%-24s %-28s %s%n", "--", "----", "-----------");
             for (DependencyInfo info : results) {
-                System.out.printf("%-24s %s — %s%n", info.id(), info.name(), info.description());
+                System.out.printf("%-24s %-28s %s%n", info.id(), info.name(), info.description());
             }
+            System.out.printf("%nTotal: %d dependencies%n", results.size());
             return 0;
         } catch (Exception e) {
             System.err.println("Failed to fetch dependencies: " + e.getMessage());

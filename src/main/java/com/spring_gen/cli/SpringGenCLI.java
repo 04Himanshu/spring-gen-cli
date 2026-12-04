@@ -14,14 +14,26 @@ import picocli.CommandLine.Command;
 @Command(
         name = "spring-gen",
         mixinStandardHelpOptions = true,
+        sortOptions = false,
+        usageHelpAutoWidth = true,
         version = "spring-gen 0.1.0",
         description = "Generate production-ready Spring Boot applications with enterprise defaults.",
+        commandListHeading = "%nCommands:%n",
         subcommands = {
                 CreateCommand.class,
                 DepsCommand.class,
                 InstallCommand.class,
                 TemplateCommand.class,
                 UpgradeCommand.class
+        },
+        footer = {
+                "",
+                "Examples:",
+                "  spring-gen create myapp --mysql --jwt --docker --swagger --ci",
+                "  spring-gen create myapp -d data-jpa,postgresql,lombok",
+                "  spring-gen deps postgres",
+                "",
+                "Run 'spring-gen <command> --help' for more information on a command."
         }
 )
 public class SpringGenCLI implements Runnable {

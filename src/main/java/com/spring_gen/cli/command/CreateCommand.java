@@ -4,6 +4,7 @@ import com.spring_gen.cli.core.ProjectGenerator;
 import com.spring_gen.cli.model.ProjectConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -18,7 +19,16 @@ import java.util.concurrent.Callable;
 @Command(
         name = "create",
         mixinStandardHelpOptions = true,
-        description = "Create a new production-ready Spring Boot application."
+        sortOptions = false,
+        usageHelpAutoWidth = true,
+        description = "Create a new production-ready Spring Boot application.",
+        footer = {
+                "",
+                "Examples:",
+                "  spring-gen create myapp -d data-jpa,postgresql,lombok",
+                "  spring-gen create myapp --mysql --jwt --docker --swagger --ci",
+                "  spring-gen create myapp -d web,lombok --minimal -o D:\\Projects"
+        }
 )
 public class CreateCommand implements Callable<Integer> {
 
@@ -27,67 +37,82 @@ public class CreateCommand implements Callable<Integer> {
     @Parameters(index = "0", description = "Name of the project and target directory.")
     private String projectName;
 
-    @Option(names = {"-g", "--group"}, defaultValue = "com.devata", description = "Maven groupId (default: ${DEFAULT-VALUE}).")
-    private String groupId;
+    @ArgGroup(exclusive = false, heading = "%nProject Configuration:%n")
+    private ProjectOptions projectOptions = new ProjectOptions();
 
-    @Option(names = {"-j", "--java"}, defaultValue = "25", description = "Java version (default: ${DEFAULT-VALUE}).")
-    private String javaVersion;
+    @ArgGroup(exclusive = false, heading = "%nDependencies:%n")
+    private DependencyOptions dependencyOptions = new DependencyOptions();
 
-    @Option(names = {"-b", "--boot"}, defaultValue = "4.0.0", description = "Spring Boot version (default: ${DEFAULT-VALUE}).")
-    private String springBootVersion;
+    @ArgGroup(exclusive = false, heading = "%nEnterprise Features:%n")
+    private FeatureOptions featureOptions = new FeatureOptions();
 
-    @Option(names = {"-o", "--output"}, defaultValue = ".", description = "Parent directory to generate the project in (default: current directory).")
-    private Path outputDir;
+    static class ProjectOptions {
+        @Option(names = {"-g", "--group"}, defaultValue = "com.devata", description = "Maven groupId (default: ${DEFAULT-VALUE}).")
+        String groupId = "com.devata";
 
-    @Option(
-            names = {"-d", "--deps", "--dependencies"},
-            split = ",",
-            description = "Comma-separated Spring Initializr dependency IDs (e.g. web,data-jpa,postgresql,lombok)."
-    )
-    private List<String> dependencies = List.of();
+        @Option(names = {"-j", "--java"}, defaultValue = "25", description = "Java version (default: ${DEFAULT-VALUE}).")
+        String javaVersion = "25";
 
-    @Option(
-            names = "--minimal",
-            description = "Skip default dependencies (web, actuator, validation) and use only specified dependencies/flags."
-    )
-    private boolean minimal;
+        @Option(names = {"-b", "--boot"}, defaultValue = "4.0.0", description = "Spring Boot version (default: ${DEFAULT-VALUE}).")
+        String springBootVersion = "4.0.0";
 
-    @Option(names = "--mysql", description = "Include MySQL, Spring Data JPA, and Flyway migrations.")
-    private boolean mysql;
+        @Option(names = {"-o", "--output"}, defaultValue = ".", description = "Parent directory to generate the project in (default: current directory).")
+        Path outputDir = Path.of(".");
+    }
 
-    @Option(names = "--jwt", description = "Include Spring Security with stateless JWT authentication.")
-    private boolean jwt;
+    static class DependencyOptions {
+        @Option(
+                names = {"-d", "--deps", "--dependencies"},
+                split = ",",
+                description = "Comma-separated Spring Initializr dependency IDs (e.g. web,data-jpa,postgresql,lombok). Run 'spring-gen deps' to list all."
+        )
+        List<String> dependencies = List.of();
 
-    @Option(names = "--docker", description = "Include multi-stage Dockerfile and docker-compose.yml.")
-    private boolean docker;
+        @Option(
+                names = "--minimal",
+                description = "Skip default dependencies (web, actuator, validation) and use only specified dependencies/flags."
+        )
+        boolean minimal;
+    }
 
-    @Option(names = "--swagger", description = "Include OpenAPI / Swagger UI configuration.")
-    private boolean swagger;
+    static class FeatureOptions {
+        @Option(names = "--mysql", description = "Include MySQL, Spring Data JPA, and Flyway migrations.")
+        boolean mysql;
 
-    @Option(names = "--ci", description = "Include GitHub Actions CI workflow.")
-    private boolean ci;
+        @Option(names = "--jwt", description = "Include Spring Security with stateless JWT authentication.")
+        boolean jwt;
+
+        @Option(names = "--docker", description = "Include multi-stage Dockerfile and docker-compose.yml.")
+        boolean docker;
+
+        @Option(names = "--swagger", description = "Include OpenAPI / Swagger UI configuration.")
+        boolean swagger;
+
+        @Option(names = "--ci", description = "Include GitHub Actions CI workflow.")
+        boolean ci;
+    }
 
     @Override
     public Integer call() {
         String sanitizedArtifact = projectName.toLowerCase().replaceAll("[^a-z0-9-]", "-");
         String sanitizedPackageSuffix = sanitizedArtifact.replace("-", "");
-        String basePackage = groupId + "." + sanitizedPackageSuffix;
+        String basePackage = projectOptions.groupId + "." + sanitizedPackageSuffix;
 
         ProjectConfig config = new ProjectConfig(
                 projectName,
-                groupId,
+                projectOptions.groupId,
                 sanitizedArtifact,
                 basePackage,
-                javaVersion,
-                springBootVersion,
-                outputDir.toAbsolutePath().normalize().resolve(projectName),
-                dependencies,
-                minimal,
-                mysql,
-                jwt,
-                docker,
-                swagger,
-                ci
+                projectOptions.javaVersion,
+                projectOptions.springBootVersion,
+                projectOptions.outputDir.toAbsolutePath().normalize().resolve(projectName),
+                dependencyOptions.dependencies,
+                dependencyOptions.minimal,
+                featureOptions.mysql,
+                featureOptions.jwt,
+                featureOptions.docker,
+                featureOptions.swagger,
+                featureOptions.ci
         );
 
         try {

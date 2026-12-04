@@ -22,12 +22,20 @@ import java.util.concurrent.Callable;
 @Command(
         name = "upgrade",
         mixinStandardHelpOptions = true,
-        description = "Upgrade globally installed spring-gen.jar to the latest release."
+        sortOptions = false,
+        usageHelpAutoWidth = true,
+        description = "Upgrade globally installed spring-gen.jar to the latest release.",
+        footer = {
+                "",
+                "Examples:",
+                "  spring-gen upgrade",
+                "  spring-gen upgrade --dir D:\\Tools\\spring-gen"
+        }
 )
 public class UpgradeCommand implements Callable<Integer> {
 
     private static final String DEFAULT_RELEASE_URL =
-            "https://github.com/devata/spring-gen/releases/latest/download/spring-gen.jar";
+            "https://github.com/04Himanshu/spring-gen-cli/releases/latest/download/spring-gen.jar";
 
     @Option(
             names = "--url",

@@ -11,7 +11,10 @@ import picocli.CommandLine.Parameters;
 @Command(
         name = "template",
         mixinStandardHelpOptions = true,
+        sortOptions = false,
+        usageHelpAutoWidth = true,
         description = "Discover, install, and update templates from the central registry.",
+        commandListHeading = "%nCommands:%n",
         subcommands = {
                 TemplateCommand.ListCmd.class,
                 TemplateCommand.InstallCmd.class,
@@ -25,7 +28,7 @@ public class TemplateCommand implements Runnable {
         CommandLine.usage(this, System.out);
     }
 
-    @Command(name = "list", description = "List available templates (built-in and registry).")
+    @Command(name = "list", mixinStandardHelpOptions = true, usageHelpAutoWidth = true, description = "List available templates (built-in and registry).")
     static class ListCmd implements Runnable {
         @Override
         public void run() {
@@ -39,7 +42,7 @@ public class TemplateCommand implements Runnable {
         }
     }
 
-    @Command(name = "install", description = "Install a template from the central registry (Phase 2).")
+    @Command(name = "install", mixinStandardHelpOptions = true, usageHelpAutoWidth = true, description = "Install a template from the central registry (Phase 2).")
     static class InstallCmd implements Runnable {
         @Parameters(index = "0", description = "Template name to install.")
         private String templateName;
@@ -50,7 +53,7 @@ public class TemplateCommand implements Runnable {
         }
     }
 
-    @Command(name = "update", description = "Update locally cached templates from the central registry (Phase 2).")
+    @Command(name = "update", mixinStandardHelpOptions = true, usageHelpAutoWidth = true, description = "Update locally cached templates from the central registry (Phase 2).")
     static class UpdateCmd implements Runnable {
         @Override
         public void run() {
