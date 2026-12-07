@@ -44,6 +44,7 @@ public class AddCommand implements Callable<Integer> {
     @Parameters(
             index = "0..*",
             arity = "0..*",
+            paramLabel = "<deps>",
             split = ",",
             description = "Spring Initializr dependency ID(s) to add (e.g. data-jpa,postgresql,lombok), or 'ls' to list all."
     )
@@ -57,6 +58,7 @@ public class AddCommand implements Callable<Integer> {
 
     @Option(
             names = {"-d", "--dir"},
+            paramLabel = "<dir>",
             defaultValue = ".",
             description = "Project directory containing pom.xml (default: current directory)."
     )
@@ -64,6 +66,7 @@ public class AddCommand implements Callable<Integer> {
 
     @Option(
             names = {"-b", "--boot"},
+            paramLabel = "<version>",
             description = "Override Spring Boot version (default: detected from pom.xml or 4.0.0)."
     )
     private String springBootVersion;

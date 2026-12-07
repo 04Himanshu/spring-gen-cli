@@ -28,7 +28,7 @@ public class TemplateCommand implements Runnable {
         CommandLine.usage(this, System.out);
     }
 
-    @Command(name = "list", mixinStandardHelpOptions = true, usageHelpAutoWidth = true, description = "List available templates (built-in and registry).")
+    @Command(name = "list", aliases = "ls", mixinStandardHelpOptions = true, usageHelpAutoWidth = true, description = "List available templates (built-in and registry).")
     static class ListCmd implements Runnable {
         @Override
         public void run() {
@@ -44,7 +44,7 @@ public class TemplateCommand implements Runnable {
 
     @Command(name = "install", mixinStandardHelpOptions = true, usageHelpAutoWidth = true, description = "Install a template from the central registry (Phase 2).")
     static class InstallCmd implements Runnable {
-        @Parameters(index = "0", description = "Template name to install.")
+        @Parameters(index = "0", paramLabel = "<name>", description = "Template name to install.")
         private String templateName;
 
         @Override

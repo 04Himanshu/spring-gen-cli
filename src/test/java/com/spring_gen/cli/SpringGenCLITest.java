@@ -211,6 +211,12 @@ class SpringGenCLITest {
     }
 
     @Test
+    void createRejectsInvalidProjectName() {
+        int exitCode = new CommandLine(new SpringGenCLI()).execute("create", "../escape");
+        assertThat(exitCode).isEqualTo(2);
+    }
+
+    @Test
     void pomMergerParsesAndAddsDependenciesWithScopeAndOptional(@TempDir Path tempDir) throws Exception {
         Path pom = tempDir.resolve("pom.xml");
         Files.writeString(pom, """

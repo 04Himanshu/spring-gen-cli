@@ -34,7 +34,7 @@ public class CreateCommand implements Callable<Integer> {
 
     private static final Logger log = LoggerFactory.getLogger(CreateCommand.class);
 
-    @Parameters(index = "0", description = "Name of the project and target directory.")
+    @Parameters(index = "0", paramLabel = "<name>", description = "Name of the project and target directory.")
     private String projectName;
 
     @ArgGroup(exclusive = false, heading = "%nProject Configuration:%n")
@@ -47,22 +47,23 @@ public class CreateCommand implements Callable<Integer> {
     private FeatureOptions featureOptions = new FeatureOptions();
 
     static class ProjectOptions {
-        @Option(names = {"-g", "--group"}, defaultValue = "com.devata", description = "Maven groupId (default: ${DEFAULT-VALUE}).")
+        @Option(names = {"-g", "--group"}, paramLabel = "<groupId>", defaultValue = "com.devata", description = "Maven groupId (default: ${DEFAULT-VALUE}).")
         String groupId = "com.devata";
 
-        @Option(names = {"-j", "--java"}, defaultValue = "25", description = "Java version (default: ${DEFAULT-VALUE}).")
+        @Option(names = {"-j", "--java"}, paramLabel = "<version>", defaultValue = "25", description = "Java version (default: ${DEFAULT-VALUE}).")
         String javaVersion = "25";
 
-        @Option(names = {"-b", "--boot"}, defaultValue = "4.0.0", description = "Spring Boot version (default: ${DEFAULT-VALUE}).")
+        @Option(names = {"-b", "--boot"}, paramLabel = "<version>", defaultValue = "4.0.0", description = "Spring Boot version (default: ${DEFAULT-VALUE}).")
         String springBootVersion = "4.0.0";
 
-        @Option(names = {"-o", "--output"}, defaultValue = ".", description = "Parent directory to generate the project in (default: current directory).")
+        @Option(names = {"-o", "--output"}, paramLabel = "<dir>", defaultValue = ".", description = "Parent directory to generate the project in (default: current directory).")
         Path outputDir = Path.of(".");
     }
 
     static class DependencyOptions {
         @Option(
                 names = {"-d", "--deps", "--dependencies"},
+                paramLabel = "<ids>",
                 split = ",",
                 description = "Comma-separated Spring Initializr dependency IDs (e.g. web,data-jpa,postgresql,lombok). Run 'spring-gen deps' to list all."
         )
@@ -94,8 +95,18 @@ public class CreateCommand implements Callable<Integer> {
 
     @Override
     public Integer call() {
+        if (projectName == null || projectName.isBlank()
+                || projectName.contains("/") || projectName.contains("\\")
+                || projectName.equals(".") || projectName.equals("..")) {
+            System.err.println("Error: Invalid project name '" + projectName + "'.");
+            return 2;
+        }
+
         String sanitizedArtifact = projectName.toLowerCase().replaceAll("[^a-z0-9-]", "-");
         String sanitizedPackageSuffix = sanitizedArtifact.replace("-", "");
+        if (sanitizedPackageSuffix.isEmpty()) {
+            sanitizedPackageSuffix = "app";
+        }
         String basePackage = projectOptions.groupId + "." + sanitizedPackageSuffix;
 
         ProjectConfig config = new ProjectConfig(

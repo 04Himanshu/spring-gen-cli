@@ -36,12 +36,13 @@ public class InstallCommand implements Callable<Integer> {
 
     @Option(
             names = "--dir",
+            paramLabel = "<dir>",
             description = "Target installation directory (default: ~/.spring-gen/bin)."
     )
     private Path installDir;
 
     @Option(
-            names = "--skip-path",
+            names = {"--skip-path", "--no-path"},
             description = "Skip updating the user PATH environment variable."
     )
     private boolean skipPath;
@@ -83,6 +84,7 @@ public class InstallCommand implements Callable<Integer> {
             Path cmdFile = targetDir.resolve("spring-gen.cmd");
             Files.writeString(cmdFile, """
                     @echo off
+                    if exist "%~dp0spring-gen.jar.new" move /y "%~dp0spring-gen.jar.new" "%~dp0spring-gen.jar" >nul 2>&1
                     java -jar "%~dp0spring-gen.jar" %*
                     """, StandardCharsets.UTF_8);
             System.out.println("Installed launcher: " + cmdFile);

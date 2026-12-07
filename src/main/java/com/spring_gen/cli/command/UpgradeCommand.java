@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.concurrent.Callable;
 
 /**
@@ -39,6 +40,7 @@ public class UpgradeCommand implements Callable<Integer> {
 
     @Option(
             names = "--url",
+            paramLabel = "<url>",
             defaultValue = DEFAULT_RELEASE_URL,
             description = "Release JAR download URL (default: ${DEFAULT-VALUE})."
     )
@@ -46,6 +48,7 @@ public class UpgradeCommand implements Callable<Integer> {
 
     @Option(
             names = "--dir",
+            paramLabel = "<dir>",
             description = "Target installation directory (default: ~/.spring-gen/bin)."
     )
     private Path installDir;
@@ -63,8 +66,23 @@ public class UpgradeCommand implements Callable<Integer> {
             try {
                 downloadJar(downloadUrl, tempJar);
                 Files.createDirectories(targetDir);
-                Files.move(tempJar, targetJar, StandardCopyOption.REPLACE_EXISTING);
-                System.out.println("Upgraded: " + targetJar);
+                try {
+                    Files.move(tempJar, targetJar, StandardCopyOption.REPLACE_EXISTING);
+                    System.out.println("Upgraded: " + targetJar);
+                } catch (IOException moveEx) {
+                    // On Windows, a running JAR is locked by the JVM; stage as .new for the launcher to swap
+                    boolean isWindows = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
+                    if (!isWindows) {
+                        throw moveEx;
+                    }
+                    Path stagedJar = targetDir.resolve("spring-gen.jar.new");
+                    Files.move(tempJar, stagedJar, StandardCopyOption.REPLACE_EXISTING);
+                    new ProcessBuilder(
+                            "cmd", "/c",
+                            "timeout /t 1 /nobreak >nul & move /y \"" + stagedJar + "\" \"" + targetJar + "\" >nul 2>&1"
+                    ).start();
+                    System.out.println("Upgraded (staged): " + targetJar);
+                }
                 return 0;
             } finally {
                 Files.deleteIfExists(tempJar);
