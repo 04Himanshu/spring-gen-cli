@@ -9,9 +9,11 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Callable;
 
 /**
@@ -66,6 +68,12 @@ public class AddCommand implements Callable<Integer> {
     )
     private String springBootVersion;
 
+    @Option(
+            names = "--no-resolve",
+            description = "Skip running './mvnw dependency:resolve' after updating pom.xml."
+    )
+    private boolean noResolve;
+
     @Override
     public Integer call() {
         if (list) {
@@ -111,8 +119,12 @@ public class AddCommand implements Callable<Integer> {
 
             if (addedCount == 0) {
                 System.out.println("No new dependencies added (all already present in " + pomFile + ").");
-            } else {
-                System.out.println("Updated " + pomFile + ". Run './mvnw dependency:resolve' or restart your app to download.");
+                return 0;
+            }
+
+            System.out.println("Updated " + pomFile + ".");
+            if (!noResolve) {
+                return resolveDependencies(pomFile.getParent());
             }
             return 0;
         } catch (Exception e) {
@@ -120,5 +132,30 @@ public class AddCommand implements Callable<Integer> {
             System.err.println("Error: " + e.getMessage());
             return 1;
         }
+    }
+
+    private int resolveDependencies(Path projectRoot) throws IOException, InterruptedException {
+        boolean isWindows = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
+        List<String> command;
+        if (isWindows && Files.exists(projectRoot.resolve("mvnw.cmd"))) {
+            command = List.of("cmd", "/c", "mvnw.cmd", "dependency:resolve");
+        } else if (!isWindows && Files.exists(projectRoot.resolve("mvnw"))) {
+            command = List.of("./mvnw", "dependency:resolve");
+        } else if (isWindows) {
+            command = List.of("cmd", "/c", "mvn", "dependency:resolve");
+        } else {
+            command = List.of("mvn", "dependency:resolve");
+        }
+
+        System.out.println("Resolving dependencies (" + String.join(" ", command) + ")...");
+        Process process = new ProcessBuilder(command)
+                .directory(projectRoot.toFile())
+                .inheritIO()
+                .start();
+        int exitCode = process.waitFor();
+        if (exitCode != 0) {
+            System.err.println("Warning: dependency resolution exited with code " + exitCode + ".");
+        }
+        return exitCode;
     }
 }
