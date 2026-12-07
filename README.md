@@ -2,6 +2,8 @@
 
 A **Java 25** CLI tool for generating **Spring Boot 4** Maven applications with custom Spring Initializr dependencies and optional enterprise defaults (MySQL + Flyway, JWT Security, OpenAPI/Swagger, Docker, and GitHub Actions CI).
 
+**Documentation:** [https://spring-gen-cli-doc.vercel.app/](https://spring-gen-cli-doc.vercel.app/)
+
 ---
 
 ## Prerequisites
