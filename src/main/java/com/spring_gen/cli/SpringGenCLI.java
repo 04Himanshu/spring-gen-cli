@@ -1,5 +1,6 @@
 package com.spring_gen.cli;
 
+import com.spring_gen.cli.command.AddCommand;
 import com.spring_gen.cli.command.CreateCommand;
 import com.spring_gen.cli.command.DepsCommand;
 import com.spring_gen.cli.command.InstallCommand;
@@ -21,6 +22,7 @@ import picocli.CommandLine.Command;
         commandListHeading = "%nCommands:%n",
         subcommands = {
                 CreateCommand.class,
+                AddCommand.class,
                 DepsCommand.class,
                 InstallCommand.class,
                 TemplateCommand.class,
@@ -31,6 +33,7 @@ import picocli.CommandLine.Command;
                 "Examples:",
                 "  spring-gen create myapp --mysql --jwt --docker --swagger --ci",
                 "  spring-gen create myapp -d data-jpa,postgresql,lombok",
+                "  spring-gen add kafka,redis",
                 "  spring-gen deps postgres",
                 "",
                 "Run 'spring-gen <command> --help' for more information on a command."

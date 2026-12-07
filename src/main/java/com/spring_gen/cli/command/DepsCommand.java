@@ -32,6 +32,13 @@ public class DepsCommand implements Callable<Integer> {
 
     @Override
     public Integer call() {
+        return printDependencies(keyword);
+    }
+
+    /**
+     * Fetches and prints available Spring Initializr dependency IDs, optionally filtered by {@code keyword}.
+     */
+    public static int printDependencies(String keyword) {
         try {
             InitializrMetadataClient client = new InitializrMetadataClient();
             List<DependencyInfo> results = client.search(keyword);
@@ -39,10 +46,12 @@ public class DepsCommand implements Callable<Integer> {
                 System.out.println("No dependencies found matching '" + keyword + "'.");
                 return 0;
             }
-            System.out.printf("%-24s %-28s %s%n", "ID", "NAME", "DESCRIPTION");
-            System.out.printf("%-24s %-28s %s%n", "--", "----", "-----------");
+            int idWidth = Math.max(24, results.stream().mapToInt(d -> d.id().length()).max().orElse(24)) + 4;
+            String rowFormat = "%-" + idWidth + "s%s%n";
+            System.out.printf(rowFormat, "ID", "DESCRIPTION");
+            System.out.printf(rowFormat, "--", "-----------");
             for (DependencyInfo info : results) {
-                System.out.printf("%-24s %-28s %s%n", info.id(), info.name(), info.description());
+                System.out.printf(rowFormat, info.id(), info.description());
             }
             System.out.printf("%nTotal: %d dependencies%n", results.size());
             return 0;

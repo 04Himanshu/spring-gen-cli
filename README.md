@@ -101,6 +101,7 @@ If you used `--swagger`, open Swagger UI at:
 | Command | Description |
 | :--- | :--- |
 | `spring-gen create <name> [options]` | Generate a new Spring Boot 4 Maven project |
+| `spring-gen add <deps>` | Add dependencies to an existing Maven project's `pom.xml` |
 | `spring-gen deps [keyword]` | List or search Spring Initializr dependency IDs |
 | `spring-gen install` | Install `spring-gen.jar` globally into `~/.spring-gen/bin` |
 | `spring-gen upgrade` | Update your global `spring-gen.jar` to the latest release |

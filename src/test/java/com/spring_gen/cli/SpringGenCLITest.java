@@ -191,4 +191,80 @@ class SpringGenCLITest {
         Path expectedLauncher = installDir.resolve(isWindows ? "spring-gen.cmd" : "spring-gen");
         assertThat(expectedLauncher).exists();
     }
+
+    @Test
+    void addHelpExitsWithZero() {
+        int exitCode = new CommandLine(new SpringGenCLI()).execute("add", "--help");
+        assertThat(exitCode).isZero();
+    }
+
+    @Test
+    void addWithoutArgumentsReturnsExitCodeTwo() {
+        int exitCode = new CommandLine(new SpringGenCLI()).execute("add");
+        assertThat(exitCode).isEqualTo(2);
+    }
+
+    @Test
+    void addFailsWithExitCodeOneWhenPomMissing(@TempDir Path tempDir) {
+        int exitCode = new CommandLine(new SpringGenCLI()).execute("add", "lombok", "--dir", tempDir.toString());
+        assertThat(exitCode).isEqualTo(1);
+    }
+
+    @Test
+    void pomMergerParsesAndAddsDependenciesWithScopeAndOptional(@TempDir Path tempDir) throws Exception {
+        Path pom = tempDir.resolve("pom.xml");
+        Files.writeString(pom, """
+                <project>
+                    <parent>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-starter-parent</artifactId>
+                        <version>4.0.0</version>
+                    </parent>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-starter-web</artifactId>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """);
+
+        String snippet = """
+                <project>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-starter-web</artifactId>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <optional>true</optional>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.postgresql</groupId>
+                            <artifactId>postgresql</artifactId>
+                            <scope>runtime</scope>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """;
+
+        PomMerger merger = new PomMerger();
+        assertThat(merger.readSpringBootVersion(pom, "3.0.0")).isEqualTo("4.0.0");
+
+        List<PomMerger.DependencyCoordinate> parsed = merger.parseDependencies(snippet);
+        assertThat(parsed).hasSize(3);
+
+        assertThat(merger.addDependencyIfMissing(pom, parsed.get(0))).isFalse();
+        assertThat(merger.addDependencyIfMissing(pom, parsed.get(1))).isTrue();
+        assertThat(merger.addDependencyIfMissing(pom, parsed.get(2))).isTrue();
+
+        String updated = Files.readString(pom);
+        assertThat(updated).contains("<artifactId>lombok</artifactId>");
+        assertThat(updated).contains("<optional>true</optional>");
+        assertThat(updated).contains("<artifactId>postgresql</artifactId>");
+        assertThat(updated).contains("<scope>runtime</scope>");
+        assertThat(updated).doesNotContain("\n\n");
+    }
 }

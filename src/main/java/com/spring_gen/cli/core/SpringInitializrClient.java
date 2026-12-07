@@ -125,6 +125,52 @@ public class SpringInitializrClient {
         return String.join(",", deps);
     }
 
+    /**
+     * Fetches a generated {@code pom.xml} from Spring Initializr for the given Boot version and dependency IDs.
+     */
+    public String fetchPomXml(String springBootVersion, List<String> dependencies)
+            throws IOException, InterruptedException {
+        List<String> cleaned = dependencies == null ? List.of() : dependencies.stream()
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .distinct()
+                .toList();
+        if (cleaned.isEmpty()) {
+            throw new IllegalArgumentException("At least one dependency ID is required.");
+        }
+
+        try {
+            metadataClient.validateDependencies(cleaned);
+        } catch (IOException | InterruptedException e) {
+            log.warn("Skipping dependency validation (metadata unavailable: {})", e.getMessage());
+        }
+
+        String pomBaseUrl = baseUrl.endsWith("/starter.zip")
+                ? baseUrl.substring(0, baseUrl.length() - "/starter.zip".length()) + "/pom.xml"
+                : "https://start.spring.io/pom.xml";
+
+        String query = String.format(
+                "type=maven-project&language=java&bootVersion=%s&dependencies=%s",
+                encode(springBootVersion),
+                encode(String.join(",", cleaned))
+        );
+
+        URI uri = URI.create(pomBaseUrl + "?" + query);
+        log.info("Resolving dependencies from {}", uri);
+
+        HttpRequest request = HttpRequest.newBuilder(uri)
+                .timeout(Duration.ofSeconds(30))
+                .header("User-Agent", "spring-gen-cli/0.1.0")
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new IOException("Spring Initializr returned HTTP " + response.statusCode());
+        }
+        return response.body();
+    }
+
     private void unzipSafely(ZipInputStream zis, Path targetDir) throws IOException {
         Path normalizedRoot = targetDir.toAbsolutePath().normalize();
         ZipEntry entry;
